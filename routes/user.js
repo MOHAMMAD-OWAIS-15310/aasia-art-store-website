@@ -6,6 +6,8 @@ const passport = require("passport");
 const { saveRedirectUrl } = require("../middleware.js");
 const {sendOTPEmail,sendResetEmail} = require("../utils/sendEmail");
 
+const crypto = require("crypto");
+
 router.get("/signup",(req,res)=>{
     res.render("users/signup.ejs");
 });
@@ -145,7 +147,7 @@ router.post("/forgot-password", wrapAsync(async (req,res)=>{
     return res.redirect("/forgot-password");
   }
 
-  const token = Math.random().toString(36).substring(2);
+  const token = crypto.randomBytes(32).toString("hex");
 
   user.resetToken = token;
   user.resetTokenExpires = Date.now() + 15*60*1000;
