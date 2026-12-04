@@ -1,0 +1,84 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="container mt-4">
+    <h2 class="mb-4">Admin Orders Dashboard</h2>
+
+    <% if (orders.length === 0) { %>
+        <div class="alert alert-info">
+            No orders have been placed yet.
+        </div>
+    <% } else { %>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Paintings details</th>
+                        <th>Total Amount</th>
+                        <th>Payment</th>
+                        <th>Update Status</th>
+                        <th>Ordered On</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% for (let order of orders) { %>
+                        <tr>
+                            <td><%= order._id %></td>
+
+                            <td>
+                                <strong><%= order.name %></strong>
+                                <br>
+                                <small class="text-muted">
+                                    <%= order.user ? order.user.email : "Email unavailable" %>
+                                </small>
+                            </td>
+
+                            <td><%= order.phone %></td>
+
+                            <td>
+                                <% for (let painting of order.paintings) { %>
+                                    <div class="mb-2">
+                                        <strong><%= painting.title %></strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            ID: <%= painting._id %>
+                                        </small>
+                                    </div>
+                                <% } %>
+                            </td>
+
+                            <td>
+                                ₹<%= order.totalAmount.toLocaleString("en-IN") %>
+                            </td>
+
+                            <td><%= order.paymentMethod %></td>
+
+                            <td>
+                                <form action="/orders/<%= order._id %>/status" method="POST">
+                                    <select name="status" class="form-select mb-2">
+                                        <% ["Pending", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"].forEach(status => { %>
+                                            <option value="<%= status %>" <%= order.status === status ? "selected" : "" %>>
+                                                <%= status %>
+                                            </option>
+                                        <% }) %>
+                                    </select>
+
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        Update
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td><%= order.createdAt.toDateString() %></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+    <% } %>
+</div>

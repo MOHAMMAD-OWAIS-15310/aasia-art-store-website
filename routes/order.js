@@ -57,4 +57,47 @@ router.get("/my-orders", isLoggedIn, wrapAsync(async (req, res) => {
     res.render("orders/myOrder.ejs",{orders});
 }));
 
+
+router.get("/admin", isAdminLoggedIn, wrapAsync(async (req, res) => {
+    const orders = await Order.find({})
+        .populate("user")
+        .populate("paintings")
+        .sort({ createdAt: -1 });
+
+    res.render("orders/adminOrders.ejs", { orders });
+}));
+
+// Admin Update Order Status
+router.post("/:orderId/status", isAdminLoggedIn, wrapAsync(async (req, res) => {
+    const { orderId } = req.params;
+    const { status } = req.body;
+
+    const allowedStatuses = [
+        "Pending",
+        "Confirmed",
+        "Packed",
+        "Shipped",
+        "Delivered",
+        "Cancelled"
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+        req.flash("error", "Invalid order status");
+        return res.redirect("/orders/admin");
+    }
+
+    const order = await Order.findById(orderId);
+
+    if (!order) {
+        req.flash("error", "Order not found");
+        return res.redirect("/orders/admin");
+    }
+
+    order.status = status;
+    await order.save();
+
+    req.flash("success", "Order status updated successfully");
+    res.redirect("/orders/admin");
+}));
+
 module.exports = router;
